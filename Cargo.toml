@@ -1,6 +1,26 @@
+[workspace]
+members = ["xtask"]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+dbg_macro = "deny"
+expect_used = "deny"
+needless_collect = "deny"
+todo = "deny"
+unimplemented = "deny"
+unwrap_used = "deny"
+
 [package]
 name = "rhs"
 version = "0.1.0"
 edition = "2024"
+
+[lints]
+workspace = true
 
 [dependencies]
