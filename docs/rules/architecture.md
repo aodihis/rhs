@@ -6,6 +6,19 @@ xtask/    lint tooling, not imported by the application
 docs/     decisions and rules
 ```
 
+## Layout of `src/`
+
+| Module      | Holds                                  |
+| ----------- | -------------------------------------- |
+| `commands/` | one file per command                   |
+| `vault/`    | storage, encryption and key custody    |
+| `project/`  | the `.rhs` file and folder confirmation |
+| `tui/`      | terminal screens                       |
+| `dotenv/`   | reading and editing `.env` files       |
+| `prompt/`   | questions asked at the terminal        |
+
+No code outside `vault/` touches the database or encryption, and nothing prints a value.
+
 ## Modules
 
 See [0001](../decision/0001-module-driven-structure.md).
