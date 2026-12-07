@@ -19,6 +19,7 @@ unwrap_used = "deny"
 name = "rhs"
 version = "0.1.0"
 edition = "2024"
+exclude = ["/.agents", "/.claude", "/AGENTS.md", "/docs"]
 
 [lints]
 workspace = true
