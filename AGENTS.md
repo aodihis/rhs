@@ -1,24 +1,36 @@
 # AGENTS.md
 
-## Code
+Constraints for working in this repository.
 
-- Keep it as simple as possible. Do not add abstractions, options or error handling that nothing uses yet.
-- Do not add a dependency without a reason the user can see.
-- Do not disable or edit a lint rule to make a change pass. Change a rule only when the user asks.
+## Simplicity
+
+- Keep everything dead simple.
+- Do not write what the standard library or an established crate already covers.
+- Do not add abstractions, options or error handling that nothing uses yet.
+- Change only what the task needs.
 
 ## Comments
 
-- Only a `fn`, `struct` or `trait` takes a doc comment (`///`). Write no other comments.
-- Add one only when the name and signature do not say enough.
-- A description is at most 50 words on a `fn` and 15 on a `struct` or `trait`.
-- State what is true now. Do not narrate changes, bugs or the request that led to the code.
+- Only add `///` above a function, struct or trait, with at most 25 words.
+- Do not add comments when fixing code.
+- Keep them generic. Do not mention a bug, ticket, request or earlier version.
+
+## Docs
+
+- Before changing code, read `docs/rules/`.
+- Do not contradict an `Accepted` decision in `docs/decision/` or `docs/product/`. Ask first.
+- Record a new decision as a new file, using the template in `docs/README.md`.
+- Do not rewrite an accepted decision. Add a new one and mark the old one `Superseded`.
+- Change a rule only when the user asks. Never to make your change pass.
+- If the docs and the code disagree, say so.
 
 ## Before finishing
 
-- Run `cargo fmt --all`, then `cargo lint`. It must pass.
-- Run `cargo test --workspace`.
+- Run `cargo fmt --all`, `cargo lint` and `cargo test --workspace`. All must pass.
+- Do not disable a lint rule to get around it.
 - Report anything you skipped or could not verify.
 
 ## Git
 
-- Commit only when asked. Never push without being asked.
+- Commit or push only when asked.
+- Use the commit format in `docs/rules/general.md`.

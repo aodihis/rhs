@@ -2,8 +2,7 @@ use ra_ap_rustc_lexer::{DocStyle, FrontmatterAllowed, TokenKind, tokenize};
 
 use crate::Violation;
 
-const MAX_FN_WORDS: usize = 50;
-const MAX_TYPE_WORDS: usize = 15;
+const MAX_WORDS: usize = 25;
 
 struct Token<'a> {
     kind: TokenKind,
@@ -112,23 +111,22 @@ fn check_doc_block(tokens: &[Token], start: usize, violations: &mut Vec<Violatio
     let item = skip_modifiers(tokens, index);
     let line = tokens[start].line;
 
-    let max = match tokens.get(item).map(|token| token.text) {
-        Some("fn") => MAX_FN_WORDS,
-        Some("struct" | "trait") => MAX_TYPE_WORDS,
+    match tokens.get(item).map(|token| token.text) {
+        Some("fn" | "struct" | "trait") => {}
         _ => {
             violations.push(misplaced(line));
 
             return index;
         }
-    };
+    }
 
     let count = count_words(&lines);
 
-    if count > max {
+    if count > MAX_WORDS {
         violations.push(Violation {
             line,
             rule: "max-doc-words",
-            message: format!("The description has {count} words; the limit is {max}."),
+            message: format!("The description has {count} words; the limit is {MAX_WORDS}."),
         });
     }
 
@@ -250,8 +248,8 @@ mod tests {
     #[test]
     fn limits_description_words() {
         let allowed = [
-            format!("/// {}\nfn f() {{}}", words(50)),
-            format!("/// {}\nstruct A;", words(15)),
+            format!("/// {}\nfn f() {{}}", words(25)),
+            format!("/// {}\nstruct A;", words(25)),
             format!(
                 "/// Adds.\n///\n/// # Errors\n/// {}\nfn f() {{}}",
                 words(60)
@@ -259,9 +257,9 @@ mod tests {
         ];
 
         let rejected = [
-            format!("/// {}\nfn f() {{}}", words(51)),
-            format!("/// {}\ntrait A {{}}", words(16)),
-            format!("/// {}\n/// {}\nfn f() {{}}", words(30), words(30)),
+            format!("/// {}\nfn f() {{}}", words(26)),
+            format!("/// {}\ntrait A {{}}", words(26)),
+            format!("/// {}\n/// {}\nfn f() {{}}", words(15), words(15)),
         ];
 
         for source in allowed {
