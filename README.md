@@ -13,7 +13,7 @@ rhs import .env               pick keys to store, optionally removing them from 
 rhs exec -- npm run dev       run with the keys as environment variables
 ```
 
-`set` and the terminal screen take single-line values; use `import` for multi-line ones. `import` leaves in the file any value that uses `$` outside single quotes, so add those with `rhs set`.
+A value can be empty; the screen then shows the key with nothing beside it. `set` and the terminal screen take single-line values; use `import` for multi-line ones. `import` leaves in the file any value that uses `$` outside single quotes, so add those with `rhs set`.
 
 ## Environments
 

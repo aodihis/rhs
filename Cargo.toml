@@ -26,6 +26,9 @@ exclude = ["/.agents", "/.claude", "/AGENTS.md", "/docs"]
 [lints]
 workspace = true
 
+[features]
+test-keys = []
+
 [dependencies]
 age = "0.13.0"
 anyhow = "1.0.105"
@@ -41,6 +44,10 @@ tempfile = "3.27.0"
 uuid = { version = "1.29.3", features = ["v4"] }
 which = "8.0.7"
 
+
+[dev-dependencies]
+portable-pty = "0.9.0"
+rhs = { path = ".", features = ["test-keys"] }
 
 [profile.dev.package.scrypt]
 opt-level = 3
