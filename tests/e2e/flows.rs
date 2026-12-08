@@ -163,3 +163,21 @@ fn lists_a_key_with_an_empty_value_without_a_mask() {
     assert!(success, "{screen}");
     assert!(!screen.contains('•'), "{screen}");
 }
+
+#[test]
+fn emptying_a_stored_value_needs_confirmation() {
+    let sandbox = Sandbox::with_project();
+    sandbox.set(&["E2E_TOKEN"], "typed-value");
+
+    for (answer, kept) in [("n", true), ("y", false)] {
+        let mut terminal = sandbox.terminal(&["set", "E2E_TOKEN"]);
+        terminal.expect("(hidden):");
+        terminal.send("\r");
+        terminal.expect("[y/N]");
+        terminal.send(&format!("{answer}\r"));
+        let (success, screen) = terminal.finish();
+
+        assert_eq!(success, !kept, "{screen}");
+        assert_eq!(sandbox.variable("E2E_TOKEN") == "typed-value", kept);
+    }
+}

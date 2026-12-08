@@ -1,8 +1,9 @@
 # 0004. Age encryption and OS keychain
 
-- Status: Accepted
+- Status: Superseded
 - Date: 2026-12-07
 - Affects: `src/vault/`, `Cargo.toml`
+- Superseded by: [0008](0008-empty-values-are-not-encrypted.md)
 
 ## Context
 

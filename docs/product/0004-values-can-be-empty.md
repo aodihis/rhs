@@ -1,8 +1,9 @@
 # 0004. Values can be empty
 
-- Status: Accepted
+- Status: Superseded
 - Date: 2026-12-08
 - Affects: `src/vault/`, `src/tui/`, `src/commands/`, `README.md`
+- Superseded by: [0005](0005-confirm-before-set-empties-a-value.md)
 
 ## Context
 
