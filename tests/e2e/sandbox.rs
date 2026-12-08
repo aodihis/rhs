@@ -51,6 +51,41 @@ impl Sandbox {
             .unwrap()
     }
 
+    /// Runs `rhs` against an operating system keychain that cannot be reached.
+    #[cfg(target_os = "linux")]
+    pub fn run_without_keychain(&self, args: &[&str]) -> Output {
+        Command::new(RHS)
+            .args(args)
+            .envs(self.variables())
+            .env_remove("RHS_TEST_KEYS")
+            .env("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent")
+            .current_dir(self.path(""))
+            .stdin(Stdio::null())
+            .output()
+            .unwrap()
+    }
+
+    /// Writes a program that is found but fails to start.
+    pub fn broken_program(&self) -> String {
+        let name = if cfg!(windows) {
+            "broken.exe"
+        } else {
+            "broken"
+        };
+
+        let path = self.path(name);
+        fs::write(&path, "#!/nonexistent\n").unwrap();
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+
+            fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
+        }
+
+        format!("./{name}")
+    }
+
     /// Runs `rhs` without a terminal and returns what it printed.
     pub fn succeed(&self, args: &[&str]) -> String {
         let output = self.run(args);
