@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use anyhow::{Result, ensure};
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
@@ -18,6 +20,7 @@ pub struct App<'a> {
     pub environments: Vec<String>,
     pub environment: usize,
     pub names: Vec<String>,
+    pub empty: HashSet<String>,
     pub selected: usize,
     pub mode: Mode,
     pub message: String,
@@ -36,6 +39,7 @@ impl<'a> App<'a> {
             environment: current.unwrap_or(0),
             environments,
             names: Vec::new(),
+            empty: HashSet::new(),
             selected: 0,
             mode: Mode::List,
             message: String::new(),
@@ -85,7 +89,7 @@ impl<'a> App<'a> {
             },
             Mode::Value { name, mut input } => match key.code {
                 KeyCode::Esc => {}
-                KeyCode::Enter if !input.is_empty() => self.store(&name, input)?,
+                KeyCode::Enter => self.store(&name, input)?,
                 code => {
                     edit(&mut input, code);
                     self.mode = Mode::Value { name, input };
@@ -161,6 +165,9 @@ impl<'a> App<'a> {
 
     fn reload(&mut self) -> Result<()> {
         self.names = self.vault.names(self.project, self.environment_name())?;
+        self.empty = self
+            .vault
+            .empty_names(self.project, self.environment_name())?;
         self.selected = self.selected.min(self.names.len().saturating_sub(1));
 
         Ok(())

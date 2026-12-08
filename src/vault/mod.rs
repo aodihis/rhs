@@ -2,6 +2,7 @@ pub mod bundle;
 mod crypto;
 mod keys;
 
+use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
@@ -11,6 +12,8 @@ use directories::ProjectDirs;
 use rusqlite::{Connection, OptionalExtension, params};
 
 pub use crypto::{check_public_key, generate_key};
+#[cfg(feature = "test-keys")]
+pub use keys::FileKeys;
 pub use keys::{KeyStore, Keychain};
 
 pub const DEFAULT_ENVIRONMENT: &str = "dev";
@@ -52,7 +55,7 @@ impl Vault {
         fs::create_dir_all(folder)?;
         restrict(folder, 0o700)?;
         let path = folder.join("vault.db");
-        let vault = Self::open(&path, Box::new(Keychain))?;
+        let vault = Self::open(&path, default_keys())?;
         restrict(&path, 0o600)?;
 
         Ok(vault)
@@ -173,7 +176,12 @@ impl Vault {
         validate_value(value)?;
 
         let (public_key, _) = self.environment(project, environment)?;
-        let encrypted = crypto::encrypt(&public_key, value.as_bytes())?;
+
+        let encrypted = if value.is_empty() {
+            Vec::new()
+        } else {
+            crypto::encrypt(&public_key, value.as_bytes())?
+        };
 
         self.database.execute(
             "INSERT OR REPLACE INTO secrets (project, environment, name, value)
@@ -193,6 +201,17 @@ impl Vault {
 
     pub fn names(&self, project: &str, environment: &str) -> Result<Vec<String>> {
         let sql = "SELECT name FROM secrets WHERE project = ?1 AND environment = ?2 ORDER BY name";
+        let mut statement = self.database.prepare(sql)?;
+        let names = statement.query_map([project, environment], |row| row.get(0))?;
+
+        Ok(names.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Returns the names stored with an empty value, without needing a key.
+    pub fn empty_names(&self, project: &str, environment: &str) -> Result<HashSet<String>> {
+        let sql = "SELECT name FROM secrets
+                   WHERE project = ?1 AND environment = ?2 AND length(value) = 0";
+
         let mut statement = self.database.prepare(sql)?;
         let names = statement.query_map([project, environment], |row| row.get(0))?;
 
@@ -226,7 +245,12 @@ impl Vault {
 
         rows.map(|row| {
             let (name, encrypted) = row?;
-            let value = String::from_utf8(crypto::decrypt(&key, &encrypted)?)?;
+
+            let value = if encrypted.is_empty() {
+                String::new()
+            } else {
+                String::from_utf8(crypto::decrypt(&key, &encrypted)?)?
+            };
 
             Ok((name, value.into()))
         })
@@ -259,11 +283,25 @@ pub fn validate_name(name: &str) -> Result<()> {
 }
 
 pub fn validate_value(value: &str) -> Result<()> {
-    if value.is_empty() || value.contains('\0') {
-        bail!("a value cannot be empty or contain a null byte");
+    if value.contains('\0') {
+        bail!("a value cannot contain a null byte");
     }
 
     Ok(())
+}
+
+#[cfg(not(feature = "test-keys"))]
+fn default_keys() -> Box<dyn KeyStore> {
+    Box::new(Keychain)
+}
+
+/// Uses the keychain, unless `RHS_TEST_KEYS` names a folder for the keys.
+#[cfg(feature = "test-keys")]
+fn default_keys() -> Box<dyn KeyStore> {
+    match std::env::var_os("RHS_TEST_KEYS") {
+        Some(folder) => Box::new(FileKeys(folder.into())),
+        None => Box::new(Keychain),
+    }
 }
 
 fn account(project: &str, environment: &str) -> String {
@@ -375,7 +413,7 @@ pub mod tests {
             );
         }
 
-        assert!(vault.set("p", "dev", "A", &"".into()).is_err());
+        assert!(vault.set("p", "dev", "A", &"a\0b".into()).is_err());
         assert!(vault.set("p", "missing", "A", &"value".into()).is_err());
     }
 }
