@@ -5,13 +5,15 @@ Keep project secrets out of files. Values are stored encrypted, never shown agai
 ## Use
 
 ```
-rhs init                      create .rhs (holds only a project id, safe to commit)
+rhs init                      create .rhs (holds only a project id)
 rhs set STRIPE_KEY            asks for the value
 rhs unset STRIPE_KEY
 rhs                           manage keys in the terminal
 rhs import .env               pick keys to store, optionally removing them from the file
 rhs exec -- npm run dev       run with the keys as environment variables
 ```
+
+If the folder has a `.gitignore`, `init` adds `.rhs` to it when creating the file.
 
 A value can be empty; the screen then shows the key with nothing beside it, and `set` asks before replacing a value with nothing. `set` and the terminal screen take single-line values; use `import` for multi-line ones. `import` leaves in the file any value that uses `$` outside single quotes, so add those with `rhs set`.
 
