@@ -36,8 +36,47 @@ main() {
 
     case ":$PATH:" in
         *":$folder:"*) ;;
-        *) echo "Add $folder to your PATH." ;;
+        *) add_to_path ;;
     esac
+}
+
+add_to_path() {
+    line='export PATH="$HOME/.local/bin:$PATH"'
+
+    case "${SHELL:-}" in
+        */zsh) profile="${ZDOTDIR:-$HOME}/.zshrc" ;;
+        */bash)
+            profile="$HOME/.bashrc"
+            [ "$(uname -s)" != Darwin ] || profile="$HOME/.bash_profile"
+            ;;
+        */fish)
+            profile="$HOME/.config/fish/config.fish"
+            line='fish_add_path "$HOME/.local/bin"'
+            ;;
+        *) profile="$HOME/.profile" ;;
+    esac
+
+    if ! grep -qxF "$line" "$profile" 2>/dev/null; then
+        answer=
+
+        if (: </dev/tty) 2>/dev/null; then
+            printf 'Add %s to your PATH in %s? [y/N] ' "$folder" "$profile" >/dev/tty
+            read -r answer </dev/tty || answer=
+        fi
+
+        case "$answer" in
+            y | Y | yes) ;;
+            *)
+                echo "Add $folder to your PATH to run rhs from anywhere."
+                return
+                ;;
+        esac
+
+        mkdir -p "$(dirname "$profile")"
+        printf '\n%s\n' "$line" >>"$profile"
+    fi
+
+    echo "Open a new terminal to use rhs."
 }
 
 main

@@ -32,13 +32,13 @@ See [what is protected](docs/overview/usage.md#what-is-protected) before trustin
 Linux and macOS:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/aodihis/rhs/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/aodihis/rhs/main/scripts/install.sh | sh
 ```
 
 Windows, in PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/aodihis/rhs/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/aodihis/rhs/main/scripts/install.ps1 | iex
 ```
 
 With Rust, which is also the way to install on Alpine or an older Linux:
