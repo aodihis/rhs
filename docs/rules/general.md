@@ -27,6 +27,14 @@ Line coverage of `src/` must be at least 80% in total. CI enforces it. See [0007
 
 `cargo coverage` needs `cargo-llvm-cov` and a toolchain with the profiler runtime, which `windows-gnu` lacks.
 
+## Changelog
+
+A change that users can notice adds a line to `CHANGELOG.md`, in the same change. Tests, CI and refactoring need none.
+
+- Put it under `## Unreleased` at the top, adding that heading if it is missing.
+- Group lines under `### Added`, `### Changed`, `### Fixed` or `### Removed`.
+- When releasing, rename `Unreleased` to the version and date, in the change that bumps the version.
+
 ## Commits
 
 A subject line, then `*` bullets for each change. Prefix the subject with `(FIX)` for bug fixes.
