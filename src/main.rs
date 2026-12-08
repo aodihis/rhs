@@ -1,16 +1,10 @@
-mod commands;
-mod dotenv;
-mod project;
-mod prompt;
-mod tui;
-mod vault;
-
 use std::ffi::OsString;
 use std::path::PathBuf;
 use std::process;
 
 use anyhow::Result;
 use clap::{Args, Parser, Subcommand};
+use rhs::{commands, vault};
 
 #[derive(Parser)]
 #[command(version, about = "Keep project secrets out of files")]

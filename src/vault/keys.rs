@@ -1,3 +1,6 @@
+#[cfg(feature = "test-keys")]
+use std::{fs, path::PathBuf};
+
 use age::secrecy::{ExposeSecret, SecretString};
 use anyhow::{Context, Result, bail};
 
@@ -31,5 +34,28 @@ impl KeyStore for Keychain {
             }
             Err(error) => Err(error).context(UNAVAILABLE),
         }
+    }
+}
+
+/// Keeps keys as plain files, standing in for the keychain in tests.
+#[cfg(feature = "test-keys")]
+pub struct FileKeys(pub PathBuf);
+
+#[cfg(feature = "test-keys")]
+impl KeyStore for FileKeys {
+    fn save(&self, account: &str, key: &SecretString) -> Result<()> {
+        let path = self.0.join(account);
+
+        if let Some(folder) = path.parent() {
+            fs::create_dir_all(folder)?;
+        }
+
+        fs::write(path, key.expose_secret())?;
+
+        Ok(())
+    }
+
+    fn load(&self, account: &str) -> Result<SecretString> {
+        Ok(fs::read_to_string(self.0.join(account))?.into())
     }
 }

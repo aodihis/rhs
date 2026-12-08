@@ -19,7 +19,7 @@ pub fn run(environment: &str, file: &Path) -> Result<()> {
     if !import.skipped.is_empty() {
         let skipped: Vec<&str> = import.skipped.iter().map(String::as_str).collect();
         println!(
-            "Left in the file (empty, unsupported name or uses `$`): {}. Add by hand with `rhs set`.",
+            "Left in the file (unsupported name or uses `$`): {}. Add by hand with `rhs set`.",
             skipped.join(", ")
         );
     }

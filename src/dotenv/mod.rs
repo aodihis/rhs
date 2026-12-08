@@ -137,12 +137,9 @@ mod tests {
 
         let import = read(text).unwrap();
 
-        assert_eq!(import.values.keys().collect::<Vec<_>>(), ["A", "D"]);
+        assert_eq!(import.values.keys().collect::<Vec<_>>(), ["A", "D", "E"]);
         assert_eq!(import.values["D"], "$2b$10");
-        assert_eq!(
-            import.skipped,
-            ["B", "C", "E", "f.g"].map(String::from).into()
-        );
+        assert_eq!(import.skipped, ["B", "C", "f.g"].map(String::from).into());
     }
 
     #[test]

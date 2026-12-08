@@ -20,7 +20,11 @@ pub fn draw(frame: &mut Frame, app: &App) {
     let rows: Vec<String> = app
         .names
         .iter()
-        .map(|name| format!("{name:width$}  {MASK}"))
+        .map(|name| {
+            let mask = if app.empty.contains(name) { "" } else { MASK };
+
+            format!("{name:width$}  {mask}")
+        })
         .collect();
 
     let title = format!(" rhs: {} ", app.environment_name());
@@ -83,5 +87,21 @@ mod tests {
         assert!(screen.contains("TOKEN"));
         assert!(!screen.contains("stored"));
         assert!(!screen.contains("ZQ"));
+    }
+
+    #[test]
+    fn masks_only_a_value_that_is_not_empty() {
+        let (_folder, vault) = vault();
+        vault.set("p", "dev", "BLANK", &"".into()).unwrap();
+        vault.set("p", "dev", "TOKEN", &"stored".into()).unwrap();
+        let app = App::new(&vault, "p", "dev").unwrap();
+        let mut terminal = Terminal::new(TestBackend::new(60, 10)).unwrap();
+
+        terminal.draw(|frame| draw(frame, &app)).unwrap();
+        let screen = format!("{:?}", terminal.backend().buffer());
+        let row = |name| screen.lines().find(|line| line.contains(name)).unwrap();
+
+        assert!(!row("BLANK").contains('•'));
+        assert!(row("TOKEN").contains('•'));
     }
 }
