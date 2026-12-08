@@ -41,10 +41,10 @@ Windows, in PowerShell:
 irm https://raw.githubusercontent.com/aodihis/rhs/main/install.ps1 | iex
 ```
 
-On Alpine or an older Linux, build it with Rust instead:
+With Rust, which is also the way to install on Alpine or an older Linux:
 
 ```
-cargo install --locked --git https://github.com/aodihis/rhs rhs-cli
+cargo install --locked rhs-cli
 ```
 
 ## Docs
