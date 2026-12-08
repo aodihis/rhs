@@ -1,8 +1,9 @@
 # 0003. Ratatui and SQLite
 
-- Status: Accepted
+- Status: Superseded
 - Date: 2026-12-07
 - Affects: `Cargo.toml`, `src/`
+- Superseded by: [0005](0005-line-prompts-outside-ratatui.md)
 
 ## Context
 
