@@ -13,7 +13,7 @@ rhs import .env               pick keys to store, optionally removing them from 
 rhs exec -- npm run dev       run with the keys as environment variables
 ```
 
-If the folder has a `.gitignore`, `init` adds `.rhs` to it when creating the file.
+If the folder has a `.gitignore`, `init` adds `.rhs` to it when creating the file. A new clone or worktree then has no `.rhs`: copy it over to reach the same keys, and confirm the folder when asked.
 
 A value can be empty; the screen then shows the key with nothing beside it, and `set` asks before replacing a value with nothing. `set` and the terminal screen take single-line values; use `import` for multi-line ones. `import` leaves in the file any value that uses `$` outside single quotes, so add those with `rhs set`.
 
