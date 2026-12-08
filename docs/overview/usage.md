@@ -1,6 +1,8 @@
 # Usage
 
-## Commands
+## Everyday commands
+
+See [all commands](commands.md) for every option.
 
 ```
 rhs init                      create .rhs (holds only a project id)

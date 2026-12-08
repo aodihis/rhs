@@ -49,7 +49,8 @@ cargo install --locked rhs-cli
 
 ## Docs
 
-- [Usage](docs/overview/usage.md): commands, environments and limits
+- [Usage](docs/overview/usage.md): getting started, environments and limits
+- [Commands](docs/overview/commands.md): every command and option
 - [Docker](docs/overview/docker.md): run containers on a server
 - [GitHub Actions](docs/overview/github-actions.md): use keys in a workflow
 
