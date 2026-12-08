@@ -16,12 +16,20 @@ unimplemented = "deny"
 unwrap_used = "deny"
 
 [package]
-name = "rhs"
+name = "rhs-cli"
 version = "0.1.0"
 edition = "2024"
 description = "Keep project secrets out of files"
+license = "MIT"
 repository = "https://github.com/aodihis/rhs"
-exclude = ["/.agents", "/.claude", "/AGENTS.md", "/docs"]
+exclude = ["/.agents", "/.claude", "/.github", "/.rhs", "/AGENTS.md", "/docs"]
+
+[lib]
+name = "rhs"
+
+[[bin]]
+name = "rhs"
+path = "src/main.rs"
 
 [lints]
 workspace = true
@@ -47,7 +55,7 @@ which = "8.0.7"
 
 [dev-dependencies]
 portable-pty = "0.9.0"
-rhs = { path = ".", features = ["test-keys"] }
+rhs-cli = { path = ".", features = ["test-keys"] }
 
 [profile.dev.package.scrypt]
 opt-level = 3
