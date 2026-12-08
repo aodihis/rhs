@@ -65,7 +65,7 @@ add_to_path() {
         fi
 
         case "$answer" in
-            y | Y | yes) ;;
+            [yY] | [yY][eE][sS]) ;;
             *)
                 echo "Add $folder to your PATH to run rhs from anywhere."
                 return
