@@ -15,8 +15,6 @@ pub fn run(environment: &str, file: &Path) -> Result<()> {
         fs::read_to_string(file).with_context(|| format!("cannot read {}", file.display()))?;
 
     let import = dotenv::read(&text)?;
-    let names = import.values.keys().cloned().collect();
-    let selected: HashSet<String> = tui::select(names)?.into_iter().collect();
 
     if !import.skipped.is_empty() {
         let skipped: Vec<&str> = import.skipped.iter().map(String::as_str).collect();
@@ -25,6 +23,15 @@ pub fn run(environment: &str, file: &Path) -> Result<()> {
             skipped.join(", ")
         );
     }
+
+    if import.values.is_empty() {
+        println!("Nothing imported.");
+
+        return Ok(());
+    }
+
+    let names = import.values.keys().cloned().collect();
+    let selected: HashSet<String> = tui::select(names)?.into_iter().collect();
 
     if selected.is_empty() {
         println!("Nothing imported.");
