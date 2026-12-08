@@ -7,7 +7,7 @@
 ```dockerfile
 FROM rust:1.99-alpine AS rhs
 RUN apk add --no-cache build-base
-RUN cargo install --locked --git https://github.com/aodihis/rhs rhs-cli
+RUN cargo install --locked rhs-cli
 
 FROM node:24-alpine
 COPY --from=rhs /usr/local/cargo/bin/rhs /usr/local/bin/rhs

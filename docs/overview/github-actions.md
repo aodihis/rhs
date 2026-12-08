@@ -41,7 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - run: cargo install --locked --git https://github.com/aodihis/rhs rhs-cli
+      - run: cargo install --locked rhs-cli
 
       - name: Deploy with the keys
         env:
