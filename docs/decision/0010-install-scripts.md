@@ -1,8 +1,9 @@
 # 0010. Install scripts
 
-- Status: Accepted
+- Status: Superseded
 - Date: 2026-12-08
 - Affects: `install.sh`, `install.ps1`, `README.md`
+- Superseded by: [0012](0012-install-scripts-offer-to-set-path.md)
 
 ## Context
 

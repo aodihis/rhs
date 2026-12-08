@@ -17,7 +17,7 @@ unwrap_used = "deny"
 
 [package]
 name = "rhs-cli"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Keep project secrets out of files"
 license = "MIT"
