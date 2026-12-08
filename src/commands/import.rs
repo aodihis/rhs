@@ -49,7 +49,7 @@ pub fn run(environment: &str, file: &Path) -> Result<()> {
 
     if prompt::confirm(&format!("Remove them from {}?", file.display()))? {
         dotenv::replace(file, &dotenv::remove(&text, &selected)?)?;
-        println!("Removed. Git history may still hold old values, so rotate any that were shared.");
+        println!("Removed.");
     }
 
     Ok(())
