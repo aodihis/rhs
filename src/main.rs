@@ -7,7 +7,7 @@ use clap::{Args, Parser, Subcommand};
 use rhs::{commands, vault};
 
 #[derive(Parser)]
-#[command(version, about = "Keep project secrets out of files")]
+#[command(name = "rhs", version, about = "Keep project secrets out of files")]
 struct Cli {
     #[command(subcommand)]
     command: Option<Command>,

@@ -2,6 +2,7 @@
 
 | Folder                  | Purpose                                              |
 | ----------------------- | ---------------------------------------------------- |
+| [`overview/`](overview) | How to use rhs.                                      |
 | [`decision/`](decision) | Engineering decisions.                               |
 | [`product/`](product)   | Product decisions: scope and behaviour.              |
 | [`rules/`](rules)       | Constraints and guides for working in this codebase. |
