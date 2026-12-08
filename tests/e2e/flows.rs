@@ -181,3 +181,63 @@ fn emptying_a_stored_value_needs_confirmation() {
         assert_eq!(sandbox.variable("E2E_TOKEN") == "typed-value", kept);
     }
 }
+
+#[test]
+fn reports_a_program_that_cannot_start() {
+    let sandbox = Sandbox::with_project();
+    let program = sandbox.broken_program();
+    let public_key = sandbox.succeed(&["keygen", "--output", "key"]);
+    fs::write(sandbox.path("server.pub"), public_key).unwrap();
+    sandbox.succeed(&["export", "--to", "server.pub", "--output", "bundle"]);
+    let from_vault = ["exec", "--", &program];
+    let from_bundle = ["exec", "--bundle", "bundle", "--key", "key", "--", &program];
+
+    for args in [&from_vault[..], &from_bundle[..]] {
+        let output = sandbox.run(args);
+
+        let errors = String::from_utf8_lossy(&output.stderr);
+        assert!(!output.status.success());
+        assert!(errors.contains("cannot start the command"), "{errors}");
+    }
+}
+
+#[test]
+fn imports_nothing_when_no_key_can_be_or_is_picked() {
+    let sandbox = Sandbox::with_project();
+    let file = sandbox.path(".env");
+    let reference = "E2E_URL=$E2E_HOST\n";
+    fs::write(&file, reference).unwrap();
+
+    let output = sandbox.succeed(&["import"]);
+
+    assert!(output.contains("E2E_URL"), "{output}");
+    assert!(output.contains("Nothing imported."), "{output}");
+    assert_eq!(fs::read_to_string(&file).unwrap(), reference);
+
+    let plain = "E2E_TOKEN=file-value\n";
+    fs::write(&file, plain).unwrap();
+    let mut terminal = sandbox.terminal(&["import"]);
+    terminal.expect("E2E_TOKEN");
+    terminal.send("\r");
+    let (success, screen) = terminal.finish();
+
+    assert!(success, "{screen}");
+    assert!(screen.contains("Nothingimported."), "{screen}");
+    assert_eq!(fs::read_to_string(&file).unwrap(), plain);
+    assert_ne!(sandbox.variable("E2E_TOKEN"), "file-value");
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn suggests_a_passphrase_environment_without_a_keychain() {
+    let stored = Sandbox::with_project();
+    let fresh = Sandbox::new();
+
+    for (sandbox, args) in [(&fresh, &["init"][..]), (&stored, &["exec", "--", "true"])] {
+        let output = sandbox.run_without_keychain(args);
+
+        let errors = String::from_utf8_lossy(&output.stderr);
+        assert!(!output.status.success());
+        assert!(errors.contains("Use a passphrase environment"), "{errors}");
+    }
+}

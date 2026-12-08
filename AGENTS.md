@@ -27,6 +27,7 @@ Constraints for working in this repository.
 ## Before finishing
 
 - Run `cargo fmt --all`, `cargo lint` and `cargo test --workspace`. All must pass.
+- Keep line coverage at 80% or above, checked by `cargo coverage`. Do not lower it or exclude files to pass.
 - Do not disable a lint rule to get around it.
 - Report anything you skipped or could not verify.
 
