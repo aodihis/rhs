@@ -15,8 +15,14 @@ pub fn run() -> Result<()> {
         Some(project) => project,
         None => {
             let project = Project::new(&folder)?;
+            let ignored = project.ignore()?;
             project.write()?;
-            println!("Created {FILE_NAME}. It holds no secrets and is safe to commit.");
+
+            if ignored {
+                println!("Created {FILE_NAME} and listed it in .gitignore.");
+            } else {
+                println!("Created {FILE_NAME}. It holds no secrets.");
+            }
 
             project
         }

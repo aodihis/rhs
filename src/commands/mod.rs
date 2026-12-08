@@ -17,7 +17,7 @@ use crate::vault::{Secrets, Vault};
 /// Opens the vault for the project of the current folder.
 pub fn current() -> Result<(Vault, Project)> {
     let project =
-        Project::find(&std::env::current_dir()?)?.context("no `.rhs` file here. Run `rhs init`")?;
+        Project::find(&std::env::current_dir()?)?.context("no `.rhs` file here. Copy it from another folder of this project, or run `rhs init` to start one")?;
 
     let vault = Vault::open_default()?;
     project.trust(&vault, prompt::confirm)?;

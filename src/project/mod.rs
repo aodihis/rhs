@@ -1,4 +1,5 @@
-use std::fs;
+use std::fs::{self, OpenOptions};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
@@ -46,6 +47,44 @@ impl Project {
         fs::write(self.folder.join(FILE_NAME), format!("{}\n", self.id))?;
 
         Ok(())
+    }
+
+    /// Lists `.rhs` in an existing `.gitignore` unless a rule names it. Returns whether it is ignored.
+    pub fn ignore(&self) -> Result<bool> {
+        let path = self.folder.join(".gitignore");
+
+        if !path.is_file() {
+            return Ok(false);
+        }
+
+        let text = fs::read(&path).context("cannot read `.gitignore`")?;
+
+        let rule =
+            text.split(|byte| *byte == b'\n')
+                .rev()
+                .find_map(|line| match line.trim_ascii_end() {
+                    b".rhs" | b"/.rhs" => Some(true),
+                    b"!.rhs" | b"!/.rhs" => Some(false),
+                    _ => None,
+                });
+
+        if let Some(ignored) = rule {
+            return Ok(ignored);
+        }
+
+        let gap = if text.is_empty() || text.ends_with(b"\n") {
+            ""
+        } else {
+            "\n"
+        };
+
+        OpenOptions::new()
+            .append(true)
+            .open(&path)
+            .and_then(|mut file| writeln!(file, "{gap}{FILE_NAME}"))
+            .context("cannot update `.gitignore`")?;
+
+        Ok(true)
     }
 
     pub fn name(&self) -> String {
@@ -106,6 +145,33 @@ mod tests {
 
         assert_eq!(found.id, project.id);
         assert_eq!(found.folder, project.folder);
+    }
+
+    #[test]
+    fn lists_the_project_file_in_an_existing_gitignore_once() {
+        let cases = [
+            (None, None, false),
+            (Some(""), Some(".rhs\n"), true),
+            (Some("/target"), Some("/target\n.rhs\n"), true),
+            (Some("/target\n"), Some("/target\n.rhs\n"), true),
+            (Some(".rhs\r\n"), Some(".rhs\r\n"), true),
+            (Some("/.rhs\n"), Some("/.rhs\n"), true),
+            (Some(".*\n!.rhs\n"), Some(".*\n!.rhs\n"), false),
+        ];
+
+        for (before, after, ignored) in cases {
+            let root = TempDir::new().unwrap();
+            let file = root.path().join(".gitignore");
+
+            if let Some(text) = before {
+                std::fs::write(&file, text).unwrap();
+            }
+
+            let result = Project::new(root.path()).unwrap().ignore().unwrap();
+
+            assert_eq!(result, ignored, "{before:?}");
+            assert_eq!(std::fs::read_to_string(&file).ok().as_deref(), after);
+        }
     }
 
     #[test]
